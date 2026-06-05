@@ -4,10 +4,9 @@
 import http.server
 import json
 import os
-import sys
 
-HOST = "127.0.0.1"
-PORT = 8080
+HOST = os.environ.get("HOST", "127.0.0.1")
+PORT = int(os.environ.get("PORT", "8080"))
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMAGES = os.path.join(ROOT, "images")
 AVATAR_PATH = os.path.join(IMAGES, "via.jpg")
@@ -136,12 +135,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 # ── Entry point ───────────────────────────────────────
 if __name__ == "__main__":
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
-    server = http.server.HTTPServer((HOST, port), Handler)
-    print(f"Server → http://{HOST}:{port}")
+    server = http.server.HTTPServer((HOST, PORT), Handler)
+    print(f"Server → http://{HOST}:{PORT}")
     print("Press Ctrl+C to stop.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nServer stopped.")
+        server.server_close()
         server.server_close()
